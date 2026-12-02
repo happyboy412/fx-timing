@@ -743,7 +743,7 @@ html[data-theme="retro"] .cardtable{border:2px solid var(--line);border-radius:0
       <p>출국 전엔 엔화 타이밍, 매장에선 "이거 한국보다 싸?", 귀국 전엔 세관 신고까지. 앱 설치 없이 링크만 열면 바로 써요.</p>
     </div>
     <div class="hero-actions">
-      <span class="tag">PLAF 프로토타입 v5 · 데모 데이터</span>
+      <span class="tag">PLAF 2기 · 2026.12</span>
       <button class="btn btn-sm theme-btn" type="button" id="theme-btn">디자인 바꾸기</button>
     </div>
   </header>
@@ -882,7 +882,7 @@ html[data-theme="retro"] .cardtable{border:2px solid var(--line);border-radius:0
             </label>
             <div class="span2 pick-wrap"><div class="pick-tabs" id="c-pick-tabs" role="tablist" aria-label="상품 묶음"></div><div class="picks" id="c-picks" role="group" aria-label="등록 상품 빠르게 고르기"></div></div>
             <label class="field">② 가격표 (엔) <span class="hint" id="c-yen-src"></span>
-              <input id="c-yen" type="number" min="0" max="10000000" step="10" inputmode="numeric" value="59400">
+              <input id="c-yen" type="number" min="0" max="10000000" step="10" inputmode="numeric" value="59400" placeholder="가격표 숫자 (예: 12800)">
             </label>
             <label class="field">한국 가격 (원) <span class="hint" id="c-kr-src"></span>
               <input id="c-kr" type="number" min="0" max="100000000" step="1000" inputmode="numeric" value="619000" placeholder="국내 판매가">
@@ -1487,7 +1487,7 @@ function renderCalc(){
   setText("c-more-sum", `${ci.st.l} · ${k.l} · ${c.qty}개 · 쿠폰 ${c.coupon}%${c.taxfree ? "" : " · 면세 매장 아님"}${S.people>1 ? ` · ${personLabel(c.person)}` : ""}`);
 
   const e = evalCandidate(c, c.person, r, S.declare);
-  const v = c.yen<=0 ? {cls:"is-check", text:"가격표를 넣어 주세요", why:"눈앞의 가격표(소비세 포함)를 그대로 넣으면 돼요."}
+  const v = c.yen<=0 ? {cls:"is-check", text:"가격표를 넣어 주세요", why:"등록 안 된 상품도 돼요. 눈앞의 가격표(소비세 포함)만 넣으면 세금·환급·한도까지 계산해요."}
           : (!c.kr && !e.sepOver) ? {cls:"is-check", text:`한국에서 ${won(e.beat)}보다 비싸면 일본이 이득이에요`, why:"국내 판매가만 확인해서 넣으면 바로 판정해요."}
           : verdictOf(e.save, e.kr, e.sepOver);
   const who = S.people>1 ? personLabel(c.person) : "내";
@@ -1567,9 +1567,9 @@ function onName(){
   } else {
     if (prev && !krTouched) $("c-kr").value = "";            // 다른 상품의 국내가·참고 엔화를 그대로 쓰지 않음
     if (prev && !yenTouched) $("c-yen").value = "";
-    if (prev) setText("c-yen-src", "");
+    if (prev || !$("c-yen").value) setText("c-yen-src", $("c-name").value.trim() && !$("c-yen").value ? "가격표 엔화만 넣으면 바로 판정돼요" : "");
     const g = guessKind($("c-name").value);
-    setText("c-match", catTouched ? "등록 안 된 상품" : g ? `등록 안 된 상품 · 종류 자동: ${KINDS[g].l}` : "등록 안 된 상품 · 종류는 상세 조건에서 골라 주세요");
+    setText("c-match", !$("c-name").value.trim() ? "" : catTouched ? "새 상품 · 직접 계산" : g ? `새 상품 · 종류 자동: ${KINDS[g].l}` : "새 상품 · 종류는 상세 조건에서 골라 주세요");
     setText("c-kr-src", $("c-kr").value === "" ? "직접 확인해 넣어 주세요" : "직접 입력");
     const sg = $("c-suggest");
     if (near.length === 1){ sg.innerHTML = `등록 상품 중 비슷한 건 <b>${esc(near[0].name)}</b>이에요. 모델이 다르면 등록 가격을 쓰지 않으니 국내 판매가를 직접 넣어 주세요. <button class="btn btn-sm" type="button" data-act="pick" data-id="${near[0].id}">이 모델이 맞아요</button>`; sg.hidden = false; }
